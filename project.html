@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    transition:0.4s;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    margin:30px auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+input{
+    flex:1;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.add-btn{
+    background:green;
+    color:white;
+}
+
+.search-box{
+    margin-bottom:20px;
+    width:100%;
+}
+
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:center;
+}
+
+.delete-btn{
+    background:red;
+    color:white;
+}
+
+.edit-btn{
+    background:orange;
+    color:white;
+}
+
+
+.dark{
+    background:#121212;
+    color:white;
+}
+
+.dark .container{
+    background:#1e1e1e;
+}
+
+.dark input{
+    background:#333;
+    color:white;
+    border:1px solid #555;
+}
+
+.dark table{
+    color:white;
+}
+
+
+.toggle{
+    float:right;
+    background:black;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<button class="toggle" onclick="toggleMode()">Dark Mode</button>
+
+<h1>Student Management System</h1>
+
+<input type="text" id="search" class="search-box" placeholder="Search Student">
+
+<form id="studentForm">
+<input type="text" id="name" placeholder="Student Name" required>
+<input type="number" id="age" placeholder="Age" required>
+<input type="text" id="course" placeholder="Course" required>
+<button type="submit" class="add-btn">Add Student</button>
+</form>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Age</th>
+<th>Course</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="studentList"></tbody>
+</table>
+
+</div>
+
+<script>
+const form = document.getElementById("studentForm");
+const studentList = document.getElementById("studentList");
+const searchBox = document.getElementById("search");
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let editIndex = null;
+
+function displayStudents(){
+    studentList.innerHTML = "";
+
+    students.forEach((student,index)=>{
+        let row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${student.name}</td>
+            <td>${student.age}</td>
+            <td>${student.course}</td>
+            <td>
+                <button class="edit-btn" onclick="editStudent(${index})">Edit</button>
+                <button class="delete-btn" onclick="deleteStudent(${index})">Delete</button>
+            </td>
+        `;
+
+        studentList.appendChild(row);
+    });
+
+    localStorage.setItem("students",JSON.stringify(students));
+}
+
+displayStudents();
+
+form.addEventListener("submit",function(e){
+    e.preventDefault();
+
+    let name = document.getElementById("name").value;
+    let age = document.getElementById("age").value;
+    let course = document.getElementById("course").value;
+
+    if(editIndex === null){
+        students.push({name,age,course});
+        alert("Enrollment Successful ✅"); // Added success alert
+    } else {
+        students[editIndex] = {name,age,course};
+        editIndex = null;
+        alert("Student details updated ✅");
+    }
+
+    form.reset();
+    displayStudents();
+});
+
+function deleteStudent(index){
+    if(confirm("Delete this student?")){
+        students.splice(index,1);
+        displayStudents();
+    }
+}
+
+function editStudent(index){
+    document.getElementById("name").value = students[index].name;
+    document.getElementById("age").value = students[index].age;
+    document.getElementById("course").value = students[index].course;
+    editIndex = index;
+}
+
+searchBox.addEventListener("keyup",function(){
+    let value = searchBox.value.toLowerCase();
+    let rows = document.querySelectorAll("#studentList tr");
+    rows.forEach(row=>{
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(value) ? "" : "none";
+    });
+});
+
+function toggleMode(){
+    document.body.classList.toggle("dark");
+}
+
+function countStudents(){
+    alert("Total Students: " + students.length);
+}
+
+function clearAll(){
+    if(confirm("Clear All Students?")){
+        students = [];
+        displayStudents();
+    }
+}
+
+function exportData(){
+    let data = JSON.stringify(students, null, 2);
+    alert("Exported Data:\n" + data);
+}
+
+function sortByName(){
+    students.sort((a,b)=>a.name.localeCompare(b.name));
+    displayStudents();
+}
+
+function sortByAge(){
+    students.sort((a,b)=>a.age - b.age);
+    displayStudents();
+}
+
+function getOldestStudent(){
+    if(students.length === 0) return;
+    let max = students.reduce((a,b)=>a.age > b.age ? a : b);
+    alert("Oldest Student: " + max.name + ", Age: " + max.age);
+}
+
+function getYoungestStudent(){
+    if(students.length === 0) return;
+    let min = students.reduce((a,b)=>a.age < b.age ? a : b);
+    alert("Youngest Student: " + min.name + ", Age: " + min.age);
+}
+
+function duplicateStudents(){
+    students = students.concat(students);
+    displayStudents();
+}
+
+function randomStudent(){
+    if(students.length>0){
+        let r = Math.floor(Math.random()*students.length);
+        alert("Random Student: " + students[r].name);
+    }
+}
+
+function uppercaseNames(){
+    students.forEach(s=>s.name = s.name.toUpperCase());
+    displayStudents();
+}
+
+function lowercaseNames(){
+    students.forEach(s=>s.name = s.name.toLowerCase());
+    displayStudents();
+}
+
+function reverseList(){
+    students.reverse();
+    displayStudents();
+}
+
+function logCourses(){
+    console.log("Courses:");
+    students.forEach(s=>console.log(s.course));
+}
+
+function averageAge(){
+    if(students.length === 0){
+        alert("No students available");
+        return;
+    }
+    let total = students.reduce((sum,s)=>sum + Number(s.age),0);
+    let avg = total / students.length;
+    alert("Average Age: " + avg.toFixed(2));
+}
+</script>
+</body>
+</html>

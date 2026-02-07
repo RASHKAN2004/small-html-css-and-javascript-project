@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+background:#f4f4f4;
+transition:0.4s;
+}
+
+.dark{
+background:#1e1e1e;
+color:white;
+}
+
+nav{
+background:#333;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+nav h2{
+letter-spacing:1px;
+}
+
+nav ul{
+display:flex;
+list-style:none;
+}
+
+nav ul li{
+margin-left:20px;
+cursor:pointer;
+}
+
+nav ul li:hover{
+color:yellow;
+}
+
+.container{
+width:90%;
+max-width:1200px;
+margin:20px auto;
+}
+
+form{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+margin-bottom:30px;
+}
+
+.dark form{
+background:#2a2a2a;
+}
+
+form input{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+form button{
+margin-top:15px;
+padding:12px;
+width:100%;
+border:none;
+background:#007bff;
+color:white;
+font-size:16px;
+border-radius:6px;
+cursor:pointer;
+}
+
+form button:hover{
+background:#0056b3;
+}
+
+.search{
+margin-bottom:20px;
+}
+
+.search input{
+padding:10px;
+width:100%;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+}
+
+.dark table{
+background:#2a2a2a;
+}
+
+table th, table td{
+padding:12px;
+border-bottom:1px solid #ddd;
+text-align:left;
+}
+
+table th{
+background:#007bff;
+color:white;
+}
+
+.delete{
+background:red;
+color:white;
+padding:6px 12px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+footer{
+margin-top:40px;
+text-align:center;
+padding:15px;
+background:#333;
+color:white;
+}
+
+.modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:white;
+padding:30px;
+border-radius:10px;
+width:300px;
+text-align:center;
+}
+
+.modal-content button{
+margin-top:15px;
+padding:10px 20px;
+border:none;
+background:#007bff;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.fade{
+animation:fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn{
+from{opacity:0;}
+to{opacity:1;}
+}
+
+@media(max-width:600px){
+
+nav{
+flex-direction:column;
+}
+
+nav ul{
+margin-top:10px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+<h2>Student Dashboard</h2>
+<ul>
+<li onclick="showModal()">About</li>
+<li onclick="toggleDark()">Dark Mode</li>
+</ul>
+</nav>
+
+<div class="container">
+
+<form id="studentForm" class="fade">
+<h3>Add Student</h3>
+
+<input type="text" id="name" placeholder="Student Name" required>
+<input type="number" id="age" placeholder="Age" required>
+<input type="text" id="course" placeholder="Course" required>
+
+<button type="submit">Add Student</button>
+</form>
+
+<div class="search">
+<input type="text" id="search" placeholder="Search Student...">
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Age</th>
+<th>Course</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="studentList"></tbody>
+</table>
+
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<h3>Student Management System</h3>
+<p>Created using HTML, CSS & JavaScript</p>
+<button onclick="closeModal()">Close</button>
+</div>
+</div>
+
+<footer>
+<p>© 2026 Student Dashboard</p>
+</footer>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+
+function displayStudents(){
+
+let list = document.getElementById("studentList");
+list.innerHTML = "";
+
+students.forEach((student,index)=>{
+
+let row = `
+<tr class="fade">
+<td>${student.name}</td>
+<td>${student.age}</td>
+<td>${student.course}</td>
+<td><button class="delete" onclick="deleteStudent(${index})">Delete</button></td>
+</tr>
+`;
+
+list.innerHTML += row;
+
+});
+
+}
+
+displayStudents();
+
+document.getElementById("studentForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+let name = document.getElementById("name").value;
+let age = document.getElementById("age").value;
+let course = document.getElementById("course").value;
+
+students.push({name,age,course});
+
+localStorage.setItem("students",JSON.stringify(students));
+
+displayStudents();
+
+this.reset();
+
+});
+
+function deleteStudent(index){
+
+students.splice(index,1);
+
+localStorage.setItem("students",JSON.stringify(students));
+
+displayStudents();
+
+}
+
+document.getElementById("search").addEventListener("keyup",function(){
+
+let value = this.value.toLowerCase();
+
+let rows = document.querySelectorAll("#studentList tr");
+
+rows.forEach(row=>{
+
+let text = row.innerText.toLowerCase();
+
+row.style.display = text.includes(value) ? "" : "none";
+
+});
+
+});
+
+
+function toggleDark(){
+
+document.body.classList.toggle("dark");
+
+}
+
+function showModal(){
+
+document.getElementById("modal").style.display="flex";
+
+}
+
+function closeModal(){
+
+document.getElementById("modal").style.display="none";
+
+}
+
+function notify(){
+
+console.log("Data Saved");
+
+}
+
+
+setInterval(()=>{
+
+let now = new Date();
+
+console.log(now.toLocaleTimeString());
+
+},10000);
+
+
+document.addEventListener("mouseover",(e)=>{
+
+if(e.target.tagName === "TD"){
+e.target.style.background="#f0f0f0";
+}
+
+});
+
+document.addEventListener("mouseout",(e)=>{
+
+if(e.target.tagName === "TD"){
+e.target.style.background="";
+}
+
+});
+
+
+document.addEventListener("keydown",(e)=>{
+
+if(e.ctrlKey && e.key==="d"){
+toggleDark();
+}
+
+});
+
+function clearAll(){
+
+if(confirm("Delete all students?")){
+students=[];
+localStorage.removeItem("students");
+displayStudents();
+}
+
+}
+
+function randomStudent(){
+
+let names=["Ali","Ravi","John","Sara","Nimal"];
+let courses=["IT","Math","Science","Business"];
+
+let random = {
+name:names[Math.floor(Math.random()*names.length)],
+age:Math.floor(Math.random()*10)+18,
+course:courses[Math.floor(Math.random()*courses.length)]
+};
+
+students.push(random);
+
+displayStudents();
+
+}
+
+</script>
+
+</body>
+</html>
